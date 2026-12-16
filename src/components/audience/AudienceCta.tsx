@@ -6,7 +6,12 @@ import { CAMPAIGN, type Audience } from "@/data/audiences";
 import { STUDIO_ANDROID_URL, STUDIO_IOS_URL } from "@/lib/appLinks";
 
 type Device = "ios" | "android" | "desktop";
-type Destination = "app_store" | "google_play" | "download_section";
+type Destination =
+	| "app_store"
+	| "google_play"
+	| "download_section"
+	| "whatsapp"
+	| "email";
 
 const UTM_KEYS = [
 	"utm_source",
@@ -74,6 +79,13 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			if (!link || !root.contains(link)) return;
 
 			const kind = link.dataset.cta;
+
+			// Talk-to-us links just open WhatsApp or the mail app. We only count them.
+			if (kind === "whatsapp" || kind === "email") {
+				track("audience_cta", { audience, button: kind, destination: kind });
+				return;
+			}
+
 			const device = detectDevice();
 			let destination: Destination;
 			if (kind === "ios") destination = "app_store";
@@ -85,6 +97,7 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			track("audience_cta", {
 				audience,
 				button: kind ?? "unknown",
+				position: link.dataset.pos ?? "page",
 				destination,
 			});
 
@@ -109,7 +122,37 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 		};
 
 		root.addEventListener("click", onClick);
-		return () => root.removeEventListener("click", onClick);
+
+		// Phones: a slim download bar slides up once the hero button has scrolled
+		// away, and tucks away again when the store badges are on screen.
+		const bar = root.querySelector<HTMLElement>(".sb");
+		const heroButton = root.querySelector<HTMLElement>(
+			'a[data-cta="main"]:not(.sbtn)',
+		);
+		const badges = root.querySelector<HTMLElement>("#download");
+		let observers: IntersectionObserver[] = [];
+		if (bar && heroButton && badges && "IntersectionObserver" in window) {
+			let pastHero = false;
+			let atBadges = false;
+			const update = () => bar.classList.toggle("on", pastHero && !atBadges);
+			const heroObserver = new IntersectionObserver(([entry]) => {
+				pastHero = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+				update();
+			});
+			const badgeObserver = new IntersectionObserver(([entry]) => {
+				// Stay hidden on the badges and for the rest of the page below them.
+				atBadges = entry.isIntersecting || entry.boundingClientRect.top < 0;
+				update();
+			});
+			heroObserver.observe(heroButton);
+			badgeObserver.observe(badges);
+			observers = [heroObserver, badgeObserver];
+		}
+
+		return () => {
+			root.removeEventListener("click", onClick);
+			observers.forEach((o) => o.disconnect());
+		};
 	}, [audience]);
 
 	return null;
