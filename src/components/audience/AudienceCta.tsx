@@ -9,9 +9,12 @@ type Device = "ios" | "android" | "desktop";
 type Destination =
 	| "app_store"
 	| "google_play"
-	| "download_section"
+	| "web_signup"
 	| "whatsapp"
 	| "email";
+
+/** Laptops and desktops sign up on the web; phones go to the stores. */
+const WEB_SIGNUP_URL = "/login?auth=signup";
 
 const UTM_KEYS = [
 	"utm_source",
@@ -92,7 +95,7 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			else if (kind === "android") destination = "google_play";
 			else if (device === "ios") destination = "app_store";
 			else if (device === "android") destination = "google_play";
-			else destination = "download_section";
+			else destination = "web_signup";
 
 			track("audience_cta", {
 				audience,
@@ -115,10 +118,7 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			if (destination === "app_store") window.location.assign(STUDIO_IOS_URL);
 			else if (destination === "google_play")
 				window.location.assign(androidUrl(audience));
-			else
-				document
-					.getElementById("download")
-					?.scrollIntoView({ behavior: "smooth", block: "center" });
+			else window.location.assign(WEB_SIGNUP_URL);
 		};
 
 		root.addEventListener("click", onClick);
