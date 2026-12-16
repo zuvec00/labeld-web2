@@ -30,12 +30,13 @@ const META: Record<Audience, AudienceMeta> = {
 
 const SITE = "https://studio.labeld.app";
 
-// TODO: replace with one 1200x630 preview image per page (public/images/og/<audience>.jpg).
-const OG_IMAGE = "/images/onboarding-hero.JPEG";
+/** One 1200x630 link-preview image per page (public/images/og/<audience>.jpg). */
+const ogImage = (audience: Audience) => `/images/og/${audience}.jpg`;
 
 export function audienceMetadata(audience: Audience): Metadata {
 	const { title, description } = META[audience];
 	const url = `${SITE}/${audience}`;
+	const image = ogImage(audience);
 	return {
 		metadataBase: new URL(SITE),
 		title,
@@ -49,13 +50,13 @@ export function audienceMetadata(audience: Audience): Metadata {
 			url,
 			siteName: "Labeld Studio",
 			locale: "en_NG",
-			images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: title }],
+			images: [{ url: image, width: 1200, height: 630, alt: title }],
 		},
 		twitter: {
 			card: "summary_large_image",
 			title,
 			description,
-			images: [OG_IMAGE],
+			images: [image],
 		},
 	};
 }
