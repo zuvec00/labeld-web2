@@ -334,9 +334,9 @@ to{color:var(--tx)}
 
 .stg .orb ellipse{fill:none;stroke:var(--ac);stroke-width:1.5;stroke-dasharray:5 7;opacity:.55;vector-effect:non-scaling-stroke}
 
-.stg .per{height:100%;width:auto;position:relative;left:9%}
+.stg .per{height:100%;width:auto;position:relative;left:-2%}
 
-.stg .ph{left:clamp(14px,9%,96px);top:10%;width:min(236px,31%);z-index:1}
+.stg .ph{left:clamp(14px,8%,84px);top:10%;width:min(256px,32%);z-index:1}
 
 .stg .per{display:block}
 
