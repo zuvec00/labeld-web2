@@ -149,9 +149,43 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			observers = [heroObserver, badgeObserver];
 		}
 
+		// Demo video: plays only while it is on screen, and not at all for people
+		// who ask their device for less motion (they see the finished store).
+		const videos = Array.from(root.querySelectorAll<HTMLVideoElement>("video"));
+		let videoObserver: IntersectionObserver | undefined;
+		if (videos.length) {
+			const reduceMotion = window.matchMedia(
+				"(prefers-reduced-motion: reduce)",
+			).matches;
+			if (reduceMotion || !("IntersectionObserver" in window)) {
+				videos.forEach((v) => {
+					v.removeAttribute("autoplay");
+					v.pause();
+					const showEnd = () => {
+						v.currentTime = Math.max(0, v.duration - 0.5);
+					};
+					if (v.readyState >= 1) showEnd();
+					else v.addEventListener("loadedmetadata", showEnd, { once: true });
+				});
+			} else {
+				videoObserver = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							const v = entry.target as HTMLVideoElement;
+							if (entry.isIntersecting) void v.play().catch(() => {});
+							else v.pause();
+						});
+					},
+					{ threshold: 0.35 },
+				);
+				videos.forEach((v) => videoObserver?.observe(v));
+			}
+		}
+
 		return () => {
 			root.removeEventListener("click", onClick);
 			observers.forEach((o) => o.disconnect());
+			videoObserver?.disconnect();
 		};
 	}, [audience]);
 
