@@ -39,7 +39,8 @@ export function audienceMetadata(audience: Audience): Metadata {
 	const image = ogImage(audience);
 	return {
 		metadataBase: new URL(SITE),
-		title,
+		// "absolute" stops the site layout adding "| Labeld Studio" a second time.
+		title: { absolute: title },
 		description,
 		alternates: { canonical: url },
 		robots: { index: true, follow: true },
