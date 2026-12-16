@@ -149,6 +149,27 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			observers = [heroObserver, badgeObserver];
 		}
 
+		// Hero numbers count up once, the first time they scroll into view.
+		// Armed here (not in the HTML) so they show the real figures without JavaScript.
+		const strip = root.querySelector<HTMLElement>(".pf");
+		let statObserver: IntersectionObserver | undefined;
+		if (
+			strip &&
+			"IntersectionObserver" in window &&
+			!window.matchMedia("(prefers-reduced-motion: reduce)").matches
+		) {
+			strip.classList.add("cu");
+			statObserver = new IntersectionObserver(
+				([entry]) => {
+					if (!entry.isIntersecting) return;
+					strip.classList.add("go");
+					statObserver?.disconnect();
+				},
+				{ threshold: 0.6 },
+			);
+			statObserver.observe(strip);
+		}
+
 		// Demo video: plays only while it is on screen, and not at all for people
 		// who ask their device for less motion (they see the finished store).
 		const videos = Array.from(root.querySelectorAll<HTMLVideoElement>("video"));
@@ -186,6 +207,7 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			root.removeEventListener("click", onClick);
 			observers.forEach((o) => o.disconnect());
 			videoObserver?.disconnect();
+			statObserver?.disconnect();
 		};
 	}, [audience]);
 

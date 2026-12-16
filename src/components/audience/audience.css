@@ -1,11 +1,11 @@
 /* Generated from the approved audience-page designs. Do not edit by hand. */
 body{margin:0}
 
-.pg{--bg:#0B0B0B;--bg2:#121212;--sf:#161616;--tx:#FAF7F1;--mu:#B5B2AB;--mu2:#9E9E9E;--dim:#808080;--ln:#2A2A2A;--ac:#C4FF30;--mk:#C4FF30;--btn:#C4FF30;--btx:#0B0B0B;--bb:#141414;--bbt:#FAF7F1;--bbm:#9E9E9E;--bbl:#333333;--bar:#C4FF30;--bar2:#2A2A2A;background:var(--bg);color:var(--tx);min-height:100vh;font:16px/1.6 var(--font-manrope),Manrope,system-ui,sans-serif;overflow-x:clip}
+.pg{--fb:#C4FF30;--fbt:#0B0B0B;--fbb:#0B0B0B;--fbbt:#FAF7F1;--bg:#0B0B0B;--bg2:#121212;--sf:#161616;--tx:#FAF7F1;--mu:#B5B2AB;--mu2:#9E9E9E;--dim:#808080;--ln:#2A2A2A;--ac:#C4FF30;--mk:#C4FF30;--btn:#C4FF30;--btx:#0B0B0B;--bb:#141414;--bbt:#FAF7F1;--bbm:#9E9E9E;--bbl:#333333;--bar:#C4FF30;--bar2:#2A2A2A;background:var(--bg);color:var(--tx);min-height:100vh;font:16px/1.6 var(--font-manrope),Manrope,system-ui,sans-serif;overflow-x:clip}
 
-.t-light{--bg:#FAFAFA;--bg2:#F1F1EE;--sf:#FFFFFF;--tx:#0B0B0B;--mu:#474747;--mu2:#6E6E6E;--dim:#767676;--ln:#E3E3E3;--ac:#3D7A00;--mk:#5FBF00;--btn:#3D7A00;--btx:#FAFAFA;--bb:#0B0B0B;--bbt:#FAFAFA;--bbm:#B5B5B5;--bbl:#0B0B0B;--bar:#5FBF00;--bar2:#E3E3E3}
+.t-light{--fb:#3D7A00;--fbt:#FAFAFA;--fbb:#FAFAFA;--fbbt:#0B0B0B;--bg:#FAFAFA;--bg2:#F1F1EE;--sf:#FFFFFF;--tx:#0B0B0B;--mu:#474747;--mu2:#6E6E6E;--dim:#767676;--ln:#E3E3E3;--ac:#3D7A00;--mk:#5FBF00;--btn:#3D7A00;--btx:#FAFAFA;--bb:#0B0B0B;--bbt:#FAFAFA;--bbm:#B5B5B5;--bbl:#0B0B0B;--bar:#5FBF00;--bar2:#E3E3E3}
 
-@media (prefers-color-scheme:light){.t-auto{--bg:#FAFAFA;--bg2:#F1F1EE;--sf:#FFFFFF;--tx:#0B0B0B;--mu:#474747;--mu2:#6E6E6E;--dim:#767676;--ln:#E3E3E3;--ac:#3D7A00;--mk:#5FBF00;--btn:#3D7A00;--btx:#FAFAFA;--bb:#0B0B0B;--bbt:#FAFAFA;--bbm:#B5B5B5;--bbl:#0B0B0B;--bar:#5FBF00;--bar2:#E3E3E3}
+@media (prefers-color-scheme:light){.t-auto{--fb:#3D7A00;--fbt:#FAFAFA;--fbb:#FAFAFA;--fbbt:#0B0B0B;--bg:#FAFAFA;--bg2:#F1F1EE;--sf:#FFFFFF;--tx:#0B0B0B;--mu:#474747;--mu2:#6E6E6E;--dim:#767676;--ln:#E3E3E3;--ac:#3D7A00;--mk:#5FBF00;--btn:#3D7A00;--btx:#FAFAFA;--bb:#0B0B0B;--bbt:#FAFAFA;--bbm:#B5B5B5;--bbl:#0B0B0B;--bar:#5FBF00;--bar2:#E3E3E3}
 }
 
 .pg .lt{display:none!important}
@@ -314,5 +314,18 @@ to{color:var(--tx)}
 .pv img{display:block;width:100%;height:auto;position:relative;z-index:1;pointer-events:none}
 
 .pv video{position:absolute;z-index:0;left:8.2%;top:4%;width:83.6%;height:92%;object-fit:cover;border-radius:15%/6.9%;background:#000}
+
+
+/* Hero strip: counts up once, when it first scrolls into view (armed by the page script). */
+@media (prefers-reduced-motion:no-preference){@supports (width:round(down,5px,2px)){.pf .cn,.pf .cm{font-variant-numeric:tabular-nums}
+.pf .cn>span,.pf .cm>span{display:none}
+.pf .cn{counter-reset:n var(--n)}
+.pf .cn:before{content:attr(data-p) counter(n) attr(data-s)}
+.pf .cm{--t:round(down,calc(var(--n)/1000),1);--r1:calc(var(--n) - var(--t)*1000);--a:round(down,calc(var(--r1)/100),1);--r2:calc(var(--r1) - var(--a)*100);--b:round(down,calc(var(--r2)/10),1);--c:calc(var(--r2) - var(--b)*10);counter-reset:t var(--t) a var(--a) b var(--b) c var(--c)}
+.pf .cm:before{content:attr(data-p) counter(t) "," counter(a) counter(b) counter(c) attr(data-s)}
+.pf.cu .cn,.pf.cu .cm{animation:cn 1.3s cubic-bezier(.2,.7,.2,1) both paused}
+.pf.cu.go .cn,.pf.cu.go .cm{animation-play-state:running}
+}
+}
 
 
