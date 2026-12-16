@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { STUDIO_ANDROID_URL, STUDIO_IOS_URL } from "@/lib/appLinks";
+import { FAQ } from "@/components/audience/generated/faq";
 
 export type Audience = "start" | "grow" | "build";
 
@@ -65,7 +66,8 @@ export function audienceMetadata(audience: Audience): Metadata {
 
 /**
  * Structured data for search engines: the page itself and the app it points
- * to. Kept to facts the page already states (no prices or ratings).
+ * to, plus the questions answered on the page (the same text, generated from
+ * the page source). No ratings.
  */
 export function audienceJsonLd(audience: Audience) {
 	const { title, description } = META[audience];
@@ -83,6 +85,15 @@ export function audienceJsonLd(audience: Audience) {
 				isPartOf: { "@id": `${SITE}/#website` },
 				primaryImageOfPage: `${SITE}${ogImage(audience)}`,
 				about: { "@id": `${SITE}/#app` },
+			},
+			{
+				"@type": "FAQPage",
+				"@id": `${url}#faq`,
+				mainEntity: (FAQ[audience] ?? []).map(({ q, a }) => ({
+					"@type": "Question",
+					name: q,
+					acceptedAnswer: { "@type": "Answer", text: a },
+				})),
 			},
 			{
 				"@type": "WebSite",

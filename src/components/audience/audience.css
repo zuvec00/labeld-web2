@@ -3,9 +3,9 @@ body{margin:0}
 
 .pg{--bg:#0B0B0B;--bg2:#121212;--sf:#161616;--tx:#FAF7F1;--mu:#B5B2AB;--mu2:#9E9E9E;--dim:#808080;--ln:#2A2A2A;--ac:#C4FF30;--mk:#C4FF30;--btn:#C4FF30;--btx:#0B0B0B;--bb:#141414;--bbt:#FAF7F1;--bbm:#9E9E9E;--bbl:#333333;--bar:#C4FF30;--bar2:#2A2A2A;background:var(--bg);color:var(--tx);min-height:100vh;font:16px/1.6 var(--font-manrope),Manrope,system-ui,sans-serif;overflow-x:clip}
 
-.t-light{--bg:#FAFAFA;--bg2:#F1F1EE;--sf:#FFFFFF;--tx:#0B0B0B;--mu:#474747;--mu2:#6E6E6E;--dim:#767676;--ln:#E3E3E3;--ac:#3D7A00;--mk:#5FBF00;--btn:#0B0B0B;--btx:#FAFAFA;--bb:#0B0B0B;--bbt:#FAFAFA;--bbm:#B5B5B5;--bbl:#0B0B0B;--bar:#5FBF00;--bar2:#E3E3E3}
+.t-light{--bg:#FAFAFA;--bg2:#F1F1EE;--sf:#FFFFFF;--tx:#0B0B0B;--mu:#474747;--mu2:#6E6E6E;--dim:#767676;--ln:#E3E3E3;--ac:#3D7A00;--mk:#5FBF00;--btn:#3D7A00;--btx:#FAFAFA;--bb:#0B0B0B;--bbt:#FAFAFA;--bbm:#B5B5B5;--bbl:#0B0B0B;--bar:#5FBF00;--bar2:#E3E3E3}
 
-@media (prefers-color-scheme:light){.t-auto{--bg:#FAFAFA;--bg2:#F1F1EE;--sf:#FFFFFF;--tx:#0B0B0B;--mu:#474747;--mu2:#6E6E6E;--dim:#767676;--ln:#E3E3E3;--ac:#3D7A00;--mk:#5FBF00;--btn:#0B0B0B;--btx:#FAFAFA;--bb:#0B0B0B;--bbt:#FAFAFA;--bbm:#B5B5B5;--bbl:#0B0B0B;--bar:#5FBF00;--bar2:#E3E3E3}
+@media (prefers-color-scheme:light){.t-auto{--bg:#FAFAFA;--bg2:#F1F1EE;--sf:#FFFFFF;--tx:#0B0B0B;--mu:#474747;--mu2:#6E6E6E;--dim:#767676;--ln:#E3E3E3;--ac:#3D7A00;--mk:#5FBF00;--btn:#3D7A00;--btx:#FAFAFA;--bb:#0B0B0B;--bbt:#FAFAFA;--bbm:#B5B5B5;--bbl:#0B0B0B;--bar:#5FBF00;--bar2:#E3E3E3}
 }
 
 .pg .lt{display:none!important}
@@ -175,7 +175,7 @@ to{color:var(--tx)}
 /* Order notification image in the Starter hero: smaller on phones. */
 .nt{width:60%}
 
-@media (max-width:640px){.nt{width:50%;left:0!important}
+@media (max-width:640px){.nt{width:64%;left:0!important}
 }
 
 
@@ -183,6 +183,120 @@ to{color:var(--tx)}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.ft{view-timeline:--ft block}
 .ft .bw path{stroke-dasharray:1;animation:ck linear both;animation-timeline:--ft;animation-range:entry 10% cover 45%}
 }
+}
+
+
+/* Highlight word in headings: cyber lime on dark, the matching green on light. */
+.hl{color:#C4FF30}
+
+.t-light .hl{color:var(--ac)}
+
+@media (prefers-color-scheme:light){.t-auto .hl{color:var(--ac)}
+}
+
+/* "yourbrand" in the store-link chip. */
+.yb{background:#C4FF30;color:#0B0B0B;border-radius:4px;padding:1px 5px;margin-right:1px}
+
+/* Icon tile for list bullets. */
+.ic{flex:none;width:44px;height:44px;border-radius:8px;border:1px solid var(--ln);background:var(--sf);display:flex;align-items:center;justify-content:center;color:var(--ac)}
+
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* Proof strip under the hero. */
+.pf{max-width:1200px;margin:0 auto;padding:0 max(5vw,20px) clamp(24px,4vw,48px)}
+
+.pf>div{border-top:1px solid var(--ln);padding-top:clamp(20px,3vw,28px);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 40px}
+
+.pf p{margin:0;display:flex;flex-direction:column;gap:8px}
+
+.pf b{font:500 clamp(28px,3.2vw,38px)/1 var(--font-manrope),Manrope,sans-serif;letter-spacing:-.04em}
+
+.pf span{font-size:15px;line-height:1.4;color:var(--mu)}
+
+/* Reassurance line under the main button. */
+.rs{margin:0;font-size:14px;color:var(--mu2)}
+
+.rs a{color:var(--tx);text-decoration:underline;text-underline-offset:3px}
+
+/* Sticky download button, phones only. Shown by script after the hero. */
+.sb{position:fixed;left:0;right:0;bottom:0;z-index:50;display:none;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--ln);transform:translateY(110%);transition:transform .25s ease}
+
+@media (max-width:700px){.sb{display:block}
+}
+
+.sb.on{transform:none}
+
+.sb .btn{display:flex!important;justify-content:center;width:100%;box-sizing:border-box;margin:0!important}
+
+@media (prefers-reduced-motion:reduce){.sb{transition:none}
+}
+
+
+/* One real portrait beside the text, on a quiet panel that works in light and dark. */
+.sp{max-width:1200px;margin:0 auto;padding:clamp(64px,9vw,112px) max(5vw,20px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,96px);align-items:center}
+
+.sp.fl .spx{order:2}
+
+.spx{background:#2E2D2A;border:1px solid var(--ln);height:clamp(340px,42vw,560px);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+
+.spx img{display:block;height:var(--ih,90%);width:auto;max-width:100%}
+
+@media (max-width:760px){.sp{grid-template-columns:1fr}
+.sp.fl .spx{order:0}
+.spt{order:-1}
+.spx{height:clamp(300px,86vw,440px)}
+}
+
+.t-light .spx{background:#E6E3DC}
+
+@media (prefers-color-scheme:light){.t-auto .spx{background:#E6E3DC}
+}
+
+
+/* Brand quotes: short words from real brands, each linking to its Labeld store. */
+.qg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+
+.qc{margin:0;background:var(--sf);border:1px solid var(--ln);padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;justify-content:space-between;gap:32px;min-height:220px}
+
+.qc blockquote{margin:0;font:500 clamp(22px,2.4vw,30px)/1.2 var(--font-manrope),Manrope,sans-serif;letter-spacing:-.03em}
+
+.qc figcaption{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600}
+
+.qc .ql{width:40px;height:40px;border-radius:8px;overflow:hidden;border:1px solid var(--ln);flex:none;display:block}
+
+.qc .ql img{display:block;width:100%;height:100%;object-fit:cover}
+
+.qc a{text-decoration:underline;text-decoration-color:var(--ln);text-underline-offset:4px;transition:text-decoration-color .2s}
+
+.qc a:hover{text-decoration-color:var(--tx)}
+
+
+/* Brand logo strip: one grey tone for every logo, colour on hover. */
+.lg{border-top:1px solid var(--ln)}
+
+.lgm{overflow:hidden}
+
+.lgr{display:flex;width:max-content;margin:0;padding:0;list-style:none;animation:lgs 70s linear infinite}
+
+.lgm:hover .lgr{animation-play-state:paused}
+
+.lgr li{flex:none;margin-right:32px;width:56px;height:56px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px var(--ln);filter:grayscale(1) brightness(.7);transition:filter .25s ease}
+
+.t-light .lgr li{filter:grayscale(1) opacity(.62)}
+
+@media (prefers-color-scheme:light){.t-auto .lgr li{filter:grayscale(1) opacity(.62)}
+}
+
+.lgr li:hover{filter:none!important}
+
+.lgr img{display:block;width:100%;height:100%;object-fit:cover}
+
+@keyframes lgs{to{transform:translateX(-50%)}
+}
+
+@media (prefers-reduced-motion:reduce){.lgr{animation:none;width:auto;flex-wrap:wrap;gap:20px 0}
+.lgr li[aria-hidden]{display:none}
 }
 
 
