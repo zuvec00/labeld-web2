@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { STUDIO_ANDROID_URL, STUDIO_IOS_URL } from "@/lib/appLinks";
 
 export type Audience = "start" | "grow" | "build";
 
@@ -59,5 +60,54 @@ export function audienceMetadata(audience: Audience): Metadata {
 			description,
 			images: [image],
 		},
+	};
+}
+
+/**
+ * Structured data for search engines: the page itself and the app it points
+ * to. Kept to facts the page already states (no prices or ratings).
+ */
+export function audienceJsonLd(audience: Audience) {
+	const { title, description } = META[audience];
+	const url = `${SITE}/${audience}`;
+	return {
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "WebPage",
+				"@id": `${url}#page`,
+				url,
+				name: title,
+				description,
+				inLanguage: "en-NG",
+				isPartOf: { "@id": `${SITE}/#website` },
+				primaryImageOfPage: `${SITE}${ogImage(audience)}`,
+				about: { "@id": `${SITE}/#app` },
+			},
+			{
+				"@type": "WebSite",
+				"@id": `${SITE}/#website`,
+				url: SITE,
+				name: "Labeld Studio",
+				publisher: { "@id": `${SITE}/#org` },
+			},
+			{
+				"@type": "MobileApplication",
+				"@id": `${SITE}/#app`,
+				name: "Labeld Studio",
+				description:
+					"The brand-management app for independent brands: a store link, orders, payments, customers and insights in one place.",
+				applicationCategory: "BusinessApplication",
+				operatingSystem: "iOS, Android",
+				installUrl: [STUDIO_IOS_URL, STUDIO_ANDROID_URL],
+				publisher: { "@id": `${SITE}/#org` },
+			},
+			{
+				"@type": "Organization",
+				"@id": `${SITE}/#org`,
+				name: "Labeld",
+				url: SITE,
+			},
+		],
 	};
 }

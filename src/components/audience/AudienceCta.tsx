@@ -6,6 +6,7 @@ import { CAMPAIGN, type Audience } from "@/data/audiences";
 import { STUDIO_ANDROID_URL, STUDIO_IOS_URL } from "@/lib/appLinks";
 
 type Device = "ios" | "android" | "desktop";
+type Destination = "app_store" | "google_play" | "download_section";
 
 const UTM_KEYS = [
 	"utm_source",
@@ -46,10 +47,11 @@ function androidUrl(audience: Audience): string {
 }
 
 /**
- * Wires up the page's buttons and store badges. Without JavaScript they still
- * work: the badges link to the stores and the main button goes to sign-up.
- * With it, the main button sends each visitor to the right place for their
- * device, and every tap is counted.
+ * Wires up the page's buttons and store badges. People get the app from the
+ * stores, never by signing up on the web. Without JavaScript the badges link to
+ * the stores and the main button jumps down to them. With it, the main button
+ * opens the right store on a phone and scrolls to the badges on a computer,
+ * and every tap is counted.
  */
 export default function AudienceCta({ audience }: { audience: Audience }) {
 	useEffect(() => {
@@ -72,42 +74,38 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			if (!link || !root.contains(link)) return;
 
 			const kind = link.dataset.cta;
-			let destination: string;
-			if (kind === "ios") destination = STUDIO_IOS_URL;
-			else if (kind === "android") destination = androidUrl(audience);
-			else {
-				const device = detectDevice();
-				destination =
-					device === "ios"
-						? STUDIO_IOS_URL
-						: device === "android"
-							? androidUrl(audience)
-							: `/login?from=${audience}`;
-			}
+			const device = detectDevice();
+			let destination: Destination;
+			if (kind === "ios") destination = "app_store";
+			else if (kind === "android") destination = "google_play";
+			else if (device === "ios") destination = "app_store";
+			else if (device === "android") destination = "google_play";
+			else destination = "download_section";
 
 			track("audience_cta", {
 				audience,
 				button: kind ?? "unknown",
-				destination:
-					destination === STUDIO_IOS_URL
-						? "app_store"
-						: destination.startsWith(STUDIO_ANDROID_URL)
-							? "google_play"
-							: "web",
+				destination,
 			});
 
 			// The badges already link to the right store, so let them be.
-			// Only the main button needs sending somewhere that depends on the device.
+			// Only the main button needs a device-aware destination.
 			const plainClick =
 				event.button === 0 &&
 				!event.metaKey &&
 				!event.ctrlKey &&
 				!event.shiftKey &&
 				!event.altKey;
-			if (kind === "main" && plainClick) {
-				event.preventDefault();
-				window.location.assign(destination);
-			}
+			if (kind !== "main" || !plainClick) return;
+
+			event.preventDefault();
+			if (destination === "app_store") window.location.assign(STUDIO_IOS_URL);
+			else if (destination === "google_play")
+				window.location.assign(androidUrl(audience));
+			else
+				document
+					.getElementById("download")
+					?.scrollIntoView({ behavior: "smooth", block: "center" });
 		};
 
 		root.addEventListener("click", onClick);

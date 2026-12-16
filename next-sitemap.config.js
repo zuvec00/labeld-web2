@@ -15,6 +15,9 @@ module.exports = {
 			'/integrations',
 			'/event-landing-page',
 			'/android-waitlist',
+			'/start',
+			'/grow',
+			'/build',
 		]);
 
 		if (!publicPaths.has(path)) return null;
@@ -22,7 +25,7 @@ module.exports = {
 		return {
 			loc: path,
 			changefreq: path === '/' || path === '/android-waitlist' ? 'weekly' : 'monthly',
-			priority: path === '/' ? 1.0 : path === '/pricing' ? 0.8 : path === '/android-waitlist' ? 0.7 : 0.6,
+			priority: path === '/' ? 1.0 : ['/start', '/grow', '/build'].includes(path) ? 0.9 : path === '/pricing' ? 0.8 : path === '/android-waitlist' ? 0.7 : 0.6,
 			lastmod: new Date().toISOString(),
 		};
 	},
