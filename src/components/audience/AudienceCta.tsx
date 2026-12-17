@@ -9,8 +9,29 @@ import { STUDIO_ANDROID_URL, STUDIO_IOS_URL } from "@/lib/appLinks";
 
 type Props = Record<string, string | number | boolean | null | undefined>;
 
+/**
+ * Events that should count once per page load. React can set the page up twice
+ * (for example when it re-mounts it), which would otherwise double every count.
+ */
+const COUNT_ONCE = new Set([
+	"audience_scroll",
+	"audience_section_view",
+	"audience_categories_swipe",
+	"audience_sticky_bar_shown",
+	"audience_video_view",
+]);
+const alreadySent = new Set<string>();
+
+/** True the first time it sees this key on this page load, false after that. */
+function firstTime(key: string): boolean {
+	if (alreadySent.has(key)) return false;
+	alreadySent.add(key);
+	return true;
+}
+
 /** Counts an event in Vercel Analytics and in PostHog. */
 function track(event: string, props: Props): void {
+	if (COUNT_ONCE.has(event) && !firstTime(event + JSON.stringify(props))) return;
 	vercelTrack(event, props as Record<string, string | number | boolean | null>);
 	capture(event, props);
 }
@@ -80,9 +101,11 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 
 		// What this visit is: PostHog reads the ad tags (utm_*) and the referrer from the link.
 		setAudience(audience);
-		capture("$pageview", { audience, device: detectDevice() });
+		if (firstTime("pageview:" + audience)) {
+			capture("$pageview", { audience, device: detectDevice() });
+			metaPageView(audience);
+		}
 		startReplay();
-		metaPageView(audience);
 
 		// How far down the page people get, and which sections they actually see.
 		const cleanups: Array<() => void> = [];
