@@ -210,9 +210,9 @@ to{color:var(--tx)}
 
 .pf p{margin:0;display:flex;flex-direction:column;gap:8px}
 
-.pf b{font:500 clamp(28px,3.2vw,38px)/1 var(--font-manrope),Manrope,sans-serif;letter-spacing:-.04em}
+.pf b{font:500 clamp(44px,5.6vw,64px)/1 var(--font-manrope),Manrope,sans-serif;letter-spacing:-.04em}
 
-.pf span{font-size:15px;line-height:1.4;color:var(--mu)}
+.pf span{font-size:14px;line-height:1.4;color:var(--mu2)}
 
 /* Reassurance line under the main button. */
 .rs{margin:0;font-size:14px;color:var(--mu2)}
