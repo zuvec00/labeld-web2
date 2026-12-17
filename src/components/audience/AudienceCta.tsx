@@ -1,9 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
-import { track } from "@vercel/analytics";
+import { track as vercelTrack } from "@vercel/analytics";
+import { capture, setAudience, startReplay } from "@/lib/analytics/posthog";
 import { CAMPAIGN, type Audience } from "@/data/audiences";
 import { STUDIO_ANDROID_URL, STUDIO_IOS_URL } from "@/lib/appLinks";
+
+type Props = Record<string, string | number | boolean | null | undefined>;
+
+/** Counts an event in Vercel Analytics and in PostHog. */
+function track(event: string, props: Props): void {
+	vercelTrack(event, props as Record<string, string | number | boolean | null>);
+	capture(event, props);
+}
 
 type Device = "ios" | "android" | "desktop";
 type Destination =
@@ -67,6 +76,74 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			`[data-audience="${audience}"]`,
 		);
 		if (!root) return;
+
+		// What this visit is: PostHog reads the ad tags (utm_*) and the referrer from the link.
+		setAudience(audience);
+		capture("$pageview", { audience, device: detectDevice() });
+		startReplay();
+
+		// How far down the page people get, and which sections they actually see.
+		const cleanups: Array<() => void> = [];
+		const depthSeen = new Set<number>();
+		const onScroll = () => {
+			const total = document.documentElement.scrollHeight - window.innerHeight;
+			if (total <= 0) return;
+			const pct = (window.scrollY / total) * 100;
+			for (const mark of [25, 50, 75, 100]) {
+				if (pct >= mark - 1 && !depthSeen.has(mark)) {
+					depthSeen.add(mark);
+					track("audience_scroll", { audience, depth: mark });
+				}
+			}
+		};
+		window.addEventListener("scroll", onScroll, { passive: true });
+		cleanups.push(() => window.removeEventListener("scroll", onScroll));
+
+		if ("IntersectionObserver" in window) {
+			const sections = Array.from(root.querySelectorAll<HTMLElement>("section"));
+			const sectionObserver = new IntersectionObserver(
+				(entries) => {
+					entries.forEach((entry) => {
+						if (!entry.isIntersecting) return;
+						const el = entry.target as HTMLElement;
+						sectionObserver.unobserve(el);
+						const label =
+							el.getAttribute("aria-label") ||
+							el.querySelector("h1,h2")?.textContent ||
+							"";
+						track("audience_section_view", {
+							audience,
+							position: sections.indexOf(el) + 1,
+							section: label.trim().slice(0, 60),
+						});
+					});
+				},
+				{ threshold: 0.35 },
+			);
+			sections.forEach((s) => sectionObserver.observe(s));
+			cleanups.push(() => sectionObserver.disconnect());
+		}
+
+		// FAQ questions people open (the toggle event does not bubble, so listen while it travels down).
+		const onFaq = (event: Event) => {
+			const d = event.target;
+			if (!(d instanceof HTMLDetailsElement) || !d.open) return;
+			const q = d.querySelector("summary")?.textContent?.trim().slice(0, 80);
+			track("audience_faq_open", { audience, question: q });
+		};
+		root.addEventListener("toggle", onFaq, true);
+		cleanups.push(() => root.removeEventListener("toggle", onFaq, true));
+
+		// Someone swiping through the categories row (counted once).
+		const cats = root.querySelector<HTMLElement>(".ctg");
+		if (cats) {
+			const onCats = () => {
+				track("audience_categories_swipe", { audience });
+				cats.removeEventListener("scroll", onCats);
+			};
+			cats.addEventListener("scroll", onCats, { passive: true });
+			cleanups.push(() => cats.removeEventListener("scroll", onCats));
+		}
 
 		// Let "open in new tab" on the Google Play badge carry the ad tags too.
 		root
@@ -134,7 +211,15 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 		if (bar && heroButton && badges && "IntersectionObserver" in window) {
 			let pastHero = false;
 			let atBadges = false;
-			const update = () => bar.classList.toggle("on", pastHero && !atBadges);
+			let barCounted = false;
+			const update = () => {
+				const show = pastHero && !atBadges;
+				bar.classList.toggle("on", show);
+				if (show && !barCounted) {
+					barCounted = true;
+					track("audience_sticky_bar_shown", { audience });
+				}
+			};
 			const heroObserver = new IntersectionObserver(([entry]) => {
 				pastHero = !entry.isIntersecting && entry.boundingClientRect.top < 0;
 				update();
@@ -199,7 +284,14 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 					},
 					{ threshold: 0.35 },
 				);
-				videos.forEach((v) => videoObserver?.observe(v));
+				videos.forEach((v) => {
+					videoObserver?.observe(v);
+					v.addEventListener(
+						"playing",
+						() => track("audience_video_view", { audience }),
+						{ once: true },
+					);
+				});
 			}
 		}
 
@@ -208,6 +300,7 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 			observers.forEach((o) => o.disconnect());
 			videoObserver?.disconnect();
 			statObserver?.disconnect();
+			cleanups.forEach((fn) => fn());
 		};
 	}, [audience]);
 
