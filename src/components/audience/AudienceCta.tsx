@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { track as vercelTrack } from "@vercel/analytics";
 import { capture, setAudience, startReplay } from "@/lib/analytics/posthog";
+import { metaLead, metaPageView } from "@/lib/analytics/meta";
 import { CAMPAIGN, type Audience } from "@/data/audiences";
 import { STUDIO_ANDROID_URL, STUDIO_IOS_URL } from "@/lib/appLinks";
 
@@ -81,6 +82,7 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 		setAudience(audience);
 		capture("$pageview", { audience, device: detectDevice() });
 		startReplay();
+		metaPageView(audience);
 
 		// How far down the page people get, and which sections they actually see.
 		const cleanups: Array<() => void> = [];
@@ -180,6 +182,8 @@ export default function AudienceCta({ audience }: { audience: Audience }) {
 				position: link.dataset.pos ?? "page",
 				destination,
 			});
+			// Download or sign-up taps are what ads optimise for.
+			metaLead({ audience, button: kind ?? "unknown", destination });
 
 			// The badges already link to the right store, so let them be.
 			// Only the main button needs a device-aware destination.
